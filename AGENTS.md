@@ -502,9 +502,10 @@ Immediate:
 
 1. Treat `C:/Proj/lite-Mono` as the working source-of-truth folder; do not update the older sem6 copy or the lab-transfer repo unless explicitly asked.
 2. Use the earlier local Hybrid `weights_13` as the preferred Branch B/C starting checkpoint when available; use lab `weights_9` only as the lab-machine fallback if the earlier checkpoint is unavailable.
-3. Treat Branch C `weights_24` as the recommended checkpoint to carry forward for metric-depth reporting, while recording `weights_22` as the strict validation-raw winner and `weights_29` as the strong final-epoch comparison.
-4. Keep professor-facing names descriptive and keep internal run-folder names in technical mappings.
-5. Do not delete generated evidence or checkpoints unless the user explicitly approves a specific cleanup list.
+3. Treat Branch C weights_24 as the recommended checkpoint to carry forward for metric-depth reporting, while recording weights_22 as the strict validation-raw winner and weights_29 as the strong final-epoch comparison.
+4. When the user says they are back at the lab, remind them before Branch B training to copy or reproduce the exact same local prepared_training_dataset/ artifacts and Hybrid weights_13; Branch B is only a fair Branch C control if dataset, splits, masks, labels, code, starting checkpoint, and evaluator match.
+5. Keep professor-facing names descriptive and keep internal run-folder names in technical mappings.
+6. Do not delete generated evidence or checkpoints unless the user explicitly approves a specific cleanup list.
 
 Milestone 4 planning questions:
 
@@ -553,6 +554,8 @@ Milestone 4 planning questions:
 36. 2026-06-10: Added top-visible Branch C report aliases: `citrus_project/milestones/04_lightweight_vegetation_improvement/Marvel/branch_c/00_BRANCH_C_REPORT.md` and `branch_c_rgb_edge_smoothness/00_BRANCH_C_TRAINING_REPORT.md`. Future branch folders should expose their main report as a `00_BRANCH_*_REPORT.md` file at the branch root.
 
 37. 2026-06-10: Added stable Branch A-E labels to `rgb_edge_prior_distillation_experiment/PLAN.md`: A=student/baseline, B=LiDAR-only continued training, C=LiDAR+RGB edge-aware smoothness, D=LiDAR+teacher prior, and E=LiDAR+RGB+best teacher prior. Branch D/E remain deferred optional branches; Branch B remains the required control for Branch C.
+
+38. 2026-06-10: Prepared Branch B locally under `citrus_project/milestones/04_lightweight_vegetation_improvement/Marvel/branch_b/branch_b_lidar_only_continued/`. Branch B is the LiDAR-only continued-training control for Branch C, matched to Branch C except `--disparity_smoothness 0`. Added visible `00_BRANCH_B_REPORT.md`, local 2-epoch/full-run/sweep scripts, and a lab reproducibility package script/zip that records split/metric/checkpoint hashes while requiring the full `prepared_training_dataset/` to be copied separately for fair lab training.
 
 ## Update Template
 
