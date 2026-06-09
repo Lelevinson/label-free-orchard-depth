@@ -201,6 +201,19 @@ Alternative:
 
 Start from earlier Hybrid `weights_13` if the old checkpoint is available in the same environment and still confirmed as the strongest overall baseline.
 
+## Branch Letter Map
+
+Use these labels consistently in notes, reports, and future branch folders:
+
+| Branch | Short name | Loss/components | Status |
+|---|---|---|---|
+| Branch A | Student/baseline checkpoint | Existing selected student, no new objective added | Reference baseline |
+| Branch B | LiDAR-only continued training | `L_lidar_valid` | Required control; not yet completed locally |
+| Branch C | LiDAR + RGB edge-aware smoothness | `L_lidar_valid + lambda_smooth * L_rgb_edge_aware_smoothness` | Completed; current official model candidate is `weights_24` |
+| Branch D | LiDAR + teacher prior | `L_lidar_valid + lambda_prior * L_teacher_prior_outside_lidar_mask` | Deferred optional branch; teacher is not trusted ground truth |
+| Branch E | LiDAR + RGB smoothness + best teacher prior | Branch C plus the best validated Branch D teacher variant | Deferred final-combination branch only if Branch D earns it |
+
+Branch D and Branch E are deliberately not first-pass experiments. Branch B is still needed to prove whether Branch C improved because of RGB edge-aware smoothness or merely because of extra LiDAR-supervised training time.
 ## Literature Support
 
 This plan is not novel because each component already exists somewhere in depth-estimation literature. The possible contribution is the combination and motivation for vegetation-dense agricultural monocular depth adaptation.
@@ -408,7 +421,7 @@ Reject a checkpoint if it has obvious predefined visual failures on the fixed vi
 
 These rejection rules are safeguards, not a replacement for validation metrics.
 
-### Stage 0.5: LiDAR-Only Continued Training Control
+### Stage 0.5 / Branch B: LiDAR-Only Continued Training Control
 
 Goal:
 
@@ -424,7 +437,7 @@ Requirement:
 
 Use the same training budget as the first short ablation runs. This control should be included in the minimum ablation table.
 
-### Stage 1: Reproduce Student Initialization
+### Stage 1 / Branch A: Reproduce Student Initialization
 
 Goal:
 
@@ -441,7 +454,7 @@ Gate:
 3. Generate same-image panels.
 4. Confirm no immediate sky/background collapse beyond the starting checkpoint.
 
-### Stage 2: Add RGB Edge-Aware Smoothness Only
+### Stage 2 / Branch C: Add RGB Edge-Aware Smoothness Only
 
 Goal:
 
@@ -465,7 +478,7 @@ Stop condition:
 
 If LiDAR-valid `abs_rel` worsens clearly and visuals do not improve, do not continue this branch.
 
-### Stage 3: Add Teacher Prior Only
+### Stage 3 / Branch D: Add Teacher Prior Only
 
 Goal:
 
@@ -510,7 +523,7 @@ outside_mask = 1 - dilated(valid_lidar_mask)
 
 Use dilation so the teacher does not fight LiDAR near uncertain label boundaries.
 
-### Stage 4: Combine RGB Smoothness + Teacher Prior
+### Stage 4 / Branch E: Combine RGB Smoothness + Teacher Prior
 
 Goal:
 
@@ -548,12 +561,12 @@ Minimum ablation table:
 
 | Model | LiDAR loss | RGB smoothness | Teacher prior | Purpose |
 |---|---|---|---|---|
-| Student baseline | existing | no | no | Current best metric baseline |
-| Teacher/reference baseline | existing | no | no | Visual-prior reference, not ground truth |
-| LiDAR-only continued training | yes | no | no | Controls for extra training |
-| LiDAR + RGB smoothness | yes | yes | no | Tests RGB regularization |
-| Optional LiDAR + scale-aligned teacher prior | yes | no | scale-aligned outside-mask | Tests safer prior preservation only after Branch C |
-| Optional LiDAR + RGB + best teacher variant | yes | yes | best validated variant | Tests final combination only if teacher branch earns it |
+| Branch A - Student baseline | existing | no | no | Current best metric baseline |
+| Reference teacher/baseline | existing | no | no | Visual-prior reference, not ground truth |
+| Branch B - LiDAR-only continued training | yes | no | no | Controls for extra training |
+| Branch C - LiDAR + RGB smoothness | yes | yes | no | Tests RGB regularization |
+| Branch D - Optional LiDAR + scale-aligned teacher prior | yes | no | scale-aligned outside-mask | Tests safer prior preservation only after Branch C |
+| Branch E - Optional LiDAR + RGB + best teacher variant | yes | yes | best validated variant | Tests final combination only if teacher branch earns it |
 
 Evaluation warnings:
 

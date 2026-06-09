@@ -552,6 +552,8 @@ Milestone 4 planning questions:
 35. 2026-06-09: Organized Branch C under `citrus_project/milestones/04_lightweight_vegetation_improvement/Marvel/branch_c/branch_c_rgb_edge_smoothness/`, updated references, added main-repo ignore rules for bulky local result dumps, and created a separate local backup repo at `C:/Proj/milestone-4-dump` with a committed Branch C snapshot plus copied context notes and the two-checkpoint comparison helper.
 36. 2026-06-10: Added top-visible Branch C report aliases: `citrus_project/milestones/04_lightweight_vegetation_improvement/Marvel/branch_c/00_BRANCH_C_REPORT.md` and `branch_c_rgb_edge_smoothness/00_BRANCH_C_TRAINING_REPORT.md`. Future branch folders should expose their main report as a `00_BRANCH_*_REPORT.md` file at the branch root.
 
+37. 2026-06-10: Added stable Branch A-E labels to `rgb_edge_prior_distillation_experiment/PLAN.md`: A=student/baseline, B=LiDAR-only continued training, C=LiDAR+RGB edge-aware smoothness, D=LiDAR+teacher prior, and E=LiDAR+RGB+best teacher prior. Branch D/E remain deferred optional branches; Branch B remains the required control for Branch C.
+
 ## Update Template
 
 Date:
