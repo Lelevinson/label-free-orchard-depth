@@ -4,7 +4,11 @@ import sys
 from pathlib import Path
 
 DRAFT_DIR = Path(__file__).resolve().parent
-REPO_ROOT = DRAFT_DIR.parents[4]
+REPO_ROOT = DRAFT_DIR
+while not (REPO_ROOT / "utils.py").exists():
+    if REPO_ROOT.parent == REPO_ROOT:
+        raise RuntimeError("Could not locate Lite-Mono repo root from {}".format(DRAFT_DIR))
+    REPO_ROOT = REPO_ROOT.parent
 
 if str(REPO_ROOT) not in sys.path:
     sys.path.insert(1, str(REPO_ROOT))

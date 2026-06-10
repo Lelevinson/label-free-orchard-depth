@@ -1,4 +1,4 @@
-$ErrorActionPreference = "Stop"
+﻿$ErrorActionPreference = "Stop"
 
 $RepoRoot = "C:\Proj\lite-Mono"
 $Python = "C:\Proj\miniforge3\envs\lite-mono\python.exe"
@@ -84,15 +84,17 @@ if (-not (Test-Path (Join-Path $RepoRoot $WeightsFolder))) {
 & $Python citrus_project/milestones/04_lightweight_vegetation_improvement/Marvel/compare_phase2_visuals.py `
   --split val `
   --phase2_results_dir $ResultsDir `
+  --baseline_weights $BaseWeights `
   --phase2_weights $WeightsFolder `
-  --output_dir "$VisualDir/baseline_vs_branch_b_val" `
-  --baseline_name "Plain Citrus" `
+  --output_dir "$VisualDir/branch_a_w13_vs_branch_b_val" `
+  --baseline_name "Branch A w13" `
   --phase2_name "Branch B 2ep" 2>&1 | Tee-Object -FilePath $PostprocessLog -Append
 
 & $Python citrus_project/milestones/04_lightweight_vegetation_improvement/Marvel/compare_phase2_visuals.py `
   --split test `
   --phase2_results_dir $ResultsDir `
+  --baseline_weights $BaseWeights `
   --phase2_weights $WeightsFolder `
-  --output_dir "$VisualDir/baseline_vs_branch_b_test" `
-  --baseline_name "Plain Citrus" `
+  --output_dir "$VisualDir/branch_a_w13_vs_branch_b_test" `
+  --baseline_name "Branch A w13" `
   --phase2_name "Branch B 2ep" 2>&1 | Tee-Object -FilePath $PostprocessLog -Append

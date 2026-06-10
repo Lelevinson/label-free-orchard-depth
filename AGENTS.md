@@ -1,4 +1,4 @@
-# AGENTS.md
+﻿# AGENTS.md
 
 ## Purpose
 
@@ -496,16 +496,31 @@ Milestone 3 status:
 1. Do not run another long Milestone 3 adaptation by default.
 2. Use `artifact_inventory.md`, the Milestone 3 README, and `baseline_notes.md` before deciding whether any run folder is needed.
 
+
+## Post-Training Evaluation Protocol
+
+For every serious training run that produces multiple epoch checkpoints, use this protocol before making model-quality claims:
+
+1. Run the full training and final checkpoint evaluation/postprocess.
+2. Run a validation checkpoint sweep over all epoch checkpoints.
+3. Test-confirm the top validation candidates plus the final/latest checkpoint.
+4. Select the model using validation-first logic, with test used only as confirmation.
+5. Generate same-image raw plus median-scaled visual comparisons between the selected/best checkpoint and the final/latest checkpoint.
+6. Generate comparison panels against the current reference model for that branch family, such as Branch C `weights_24` for Branch B/C ablations.
+7. Update the branch report and `AGENTS.md` with metrics, selected checkpoint, visual verdict, and remaining risks.
+
+Do not claim a final branch winner from final `weights_29` alone when a sweep is available or expected.
 ## Next Actions
 
 Immediate:
 
 1. Treat `C:/Proj/lite-Mono` as the working source-of-truth folder; do not update the older sem6 copy or the lab-transfer repo unless explicitly asked.
 2. Use the earlier local Hybrid `weights_13` as the preferred Branch B/C starting checkpoint when available; use lab `weights_9` only as the lab-machine fallback if the earlier checkpoint is unavailable.
-3. Treat Branch C weights_24 as the recommended checkpoint to carry forward for metric-depth reporting, while recording weights_22 as the strict validation-raw winner and weights_29 as the strong final-epoch comparison.
+3. Treat Branch B `weights_24` as the current recommended raw metric-depth checkpoint for the Branch B/C ablation family. Branch F 2-epoch smoke was rejected as-is due to severe metric regression, so it does not supersede Branch B. Branch G is currently being smoke-tested as a safer original-Lite-Mono prior-preservation branch from Branch B `weights_24`; do not promote it until val/test metrics and B-vs-G visual panels are reviewed. Keep Branch C `weights_24` and Branch B `weights_29` as important comparison checkpoints; Branch B `weights_29` remains the latest/final checkpoint and the strongest confirmed median-scaled test checkpoint.
 4. When the user says they are back at the lab, remind them before Branch B training to copy or reproduce the exact same local prepared_training_dataset/ artifacts and Hybrid weights_13; Branch B is only a fair Branch C control if dataset, splits, masks, labels, code, starting checkpoint, and evaluator match.
 5. Keep professor-facing names descriptive and keep internal run-folder names in technical mappings.
 6. Do not delete generated evidence or checkpoints unless the user explicitly approves a specific cleanup list.
+7. For external qualitative sanity checks, put downloaded/selected RGB images under `citrus_project/milestones/04_lightweight_vegetation_improvement/Marvel/external_image_sanity_test/images/` and run the helper there to generate near-bright/far-dark model comparison panels.
 
 Milestone 4 planning questions:
 
@@ -556,6 +571,14 @@ Milestone 4 planning questions:
 37. 2026-06-10: Added stable Branch A-E labels to `rgb_edge_prior_distillation_experiment/PLAN.md`: A=student/baseline, B=LiDAR-only continued training, C=LiDAR+RGB edge-aware smoothness, D=LiDAR+teacher prior, and E=LiDAR+RGB+best teacher prior. Branch D/E remain deferred optional branches; Branch B remains the required control for Branch C.
 
 38. 2026-06-10: Prepared Branch B locally under `citrus_project/milestones/04_lightweight_vegetation_improvement/Marvel/branch_b/branch_b_lidar_only_continued/`. Branch B is the LiDAR-only continued-training control for Branch C, matched to Branch C except `--disparity_smoothness 0`. Added visible `00_BRANCH_B_REPORT.md`, local 2-epoch/full-run/sweep scripts, and a lab reproducibility package script/zip that records split/metric/checkpoint hashes while requiring the full `prepared_training_dataset/` to be copied separately for fair lab training.
+39. 2026-06-10: Completed Branch B 2-epoch laptop smoke/evaluation from Branch A `weights_13`. Results: val raw abs_rel/a1=`0.1682`/`0.8465`, val median abs_rel/a1=`0.1717`/`0.8380`; test raw abs_rel/a1=`0.1525`/`0.8498`, test median abs_rel/a1=`0.1572`/`0.8420`. Branch B and Branch C were effectively tied at the 2-epoch budget. The later full Branch B sweep supersedes the early smoke-era comparison. Generated Branch A-vs-Branch B visual panels and loss plots under `branch_b/branch_b_lidar_only_continued/results/branch_b_lidar_only_from_w13_b12_2ep_s001_laptop/`. Smoke fixes restored `citrus_prepared_dataset.py` and `evaluate_lite_mono_citrus.py`, made Branch B/C root imports robust, fixed Branch B 30ep `weights_293` typo to `weights_13`, and made Branch B visual scripts compare explicitly against Branch A `weights_13`.
+40. 2026-06-10: Completed Branch B 30-epoch laptop training/evaluation run `branch_b_lidar_only_from_w13_b12_30ep_s001_laptop` from Branch A `weights_13`. Final `weights_29` metrics: val raw abs_rel/a1=`0.1561`/`0.8667`, val median abs_rel/a1=`0.1580`/`0.8640`; test raw abs_rel/a1=`0.1398`/`0.8735`, test median abs_rel/a1=`0.1435`/`0.8678`. Generated loss plots and Branch A-vs-Branch B final visual panels.
+41. 2026-06-10: Completed Branch B checkpoint sweep and same-image visual comparisons. Branch B `weights_24` is selected for raw metric-depth reporting: val raw abs_rel/a1=`0.1530`/`0.8672`, test raw abs_rel/a1=`0.1382`/`0.8695`. Branch B `weights_29` remains best among confirmed Branch B candidates for median-scaled test metrics: test median abs_rel/a1=`0.1435`/`0.8678`. Branch B `weights_24` very slightly beats Branch C `weights_24` on test raw abs_rel/a1 (`0.13824`/`0.86954` versus `0.13836`/`0.86941`), but B24-vs-C24 visual panels are nearly indistinguishable. Conclusion: masked LiDAR-supervised continuation explains most of the gain; RGB edge-aware smoothness is not yet proven beneficial under the current recipe. Generated best-vs-latest panels under Branch B `checkpoint_sweep/visuals/branch_b_w24_vs_w29_{val,test}/` and B-vs-C panels under `checkpoint_sweep/visuals/branch_b_w24_vs_branch_c_w24_{val,test}/`.
+42. 2026-06-10: Prepared and launched Branch F under `citrus_project/milestones/04_lightweight_vegetation_improvement/Marvel/branch_f/branch_f_full_frame_sanity/`. Branch F is a targeted full-frame sky/tree sanity fine-tune from Branch B `weights_24`, not yet a fair-from-`weights_13` ablation. It keeps masked LiDAR log-L1 supervision and adds weak RGB-derived priors: sky-like upper-image pixels should be far (`--sky_far_prior_weight 0.01`, min depth 40 m, restricted to LiDAR-invalid pixels) and vertical sky-to-non-sky transitions should have a small disparity jump (`--sky_edge_contrast_weight 0.005`). A 2-step CUDA runtime smoke passed, then the 2-epoch smoke/eval run `branch_f_full_frame_sanity_from_b24_b12_2ep_sky001_edge0005_laptop` was launched in the background with PID 26868. Estimate: about 70-90 minutes plus eval/visuals. Branch B `weights_24` remains the official model until Branch F metrics and visual panels are reviewed.
+43. 2026-06-11: Added external qualitative image sanity-test workspace under `citrus_project/milestones/04_lightweight_vegetation_improvement/Marvel/external_image_sanity_test/`. It contains an `images/` drop zone, `outputs/`, `README.md`, `run_external_image_sanity.py`, and `run_external_image_sanity.ps1`. The runner compares any available default checkpoints: original Lite-Mono, Branch B `weights_24`, Branch C `weights_24`, and Branch F `weights_1` once created. It saves near-bright/far-dark heatmaps and approximate depth arrays for visual full-frame checks only; it is not a metric benchmark because external images lack ground-truth depth. A no-image dry run succeeded on CUDA and cleanly prompted for images.
+44. 2026-06-11: Completed first external-image sanity run after the user added images to `external_image_sanity_test/images/`. The runner generated comparison panels for three readable JPG images and skipped one AVIF file because Pillow could not decode it. Panels are under `external_image_sanity_test/outputs/`. The run included original Lite-Mono, Branch B `weights_24`, Branch C `weights_24`, and Branch F `weights_1`. Visual read: Branch F sometimes makes sky/open upper regions darker as intended, especially on the citrus-tree external image, but it is too aggressive on the portrait flower image. Branch F smoke metrics confirm rejection as-is: val raw abs_rel/a1=`0.2391`/`0.8540`, test raw abs_rel/a1=`0.2492`/`0.8564`, far worse than Branch B `weights_24`. Keep Branch B `weights_24` official; future sky-prior work needs a better mask/lower weight/safer application.
+
+45. 2026-06-11: Created Branch G under `citrus_project/milestones/04_lightweight_vegetation_improvement/Marvel/branch_g/branch_g_original_prior/` with root report `branch_g/00_BRANCH_G_REPORT.md`. Branch G starts from Branch B `weights_24`, keeps masked LiDAR log-L1 supervision (`--lidar_loss_weight 0.1`, no scale alignment), and adds a weak frozen original-Lite-Mono normalized-disparity prior on LiDAR-invalid pixels only (`--original_prior_weight 0.005`, teacher `weights/lite-mono`). A 2-step CUDA runtime sanity check passed and logged both LiDAR and original-prior losses. The 2-epoch smoke/eval completed: val raw abs_rel/a1=`0.1576`/`0.8654`, val median abs_rel/a1=`0.1609`/`0.8627`; test raw abs_rel/a1=`0.1425`/`0.8739`, test median abs_rel/a1=`0.1459`/`0.8685`. Compared with Branch B `weights_24`, Branch G smoke is slightly worse on raw abs_rel but does not collapse like Branch F and has slightly higher test a1, so a 30-epoch overnight run `branch_g_original_prior_from_b24_b12_30ep_w005_laptop` was launched with PID 10984. Watcher PID 24904 is waiting for the 30ep wrapper, then should run the checkpoint sweep and generate `branch_g/00_BRANCH_G_OVERNIGHT_AUTO_REPORT.md`. Branch B `weights_24` remains official until Branch G 30ep metrics, checkpoint sweep, and B-vs-G visual panels are reviewed.
 
 ## Update Template
 

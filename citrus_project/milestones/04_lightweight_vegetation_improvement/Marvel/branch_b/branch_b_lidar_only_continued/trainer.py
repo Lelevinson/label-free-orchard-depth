@@ -21,7 +21,11 @@ import networks
 from linear_warmup_cosine_annealing_warm_restarts_weight_decay import ChainedScheduler
 
 
-REPO_ROOT = Path(__file__).resolve().parents[5]
+REPO_ROOT = Path(__file__).resolve()
+while not (REPO_ROOT / "utils.py").exists():
+    if REPO_ROOT.parent == REPO_ROOT:
+        raise RuntimeError("Could not locate Lite-Mono repo root from {}".format(__file__))
+    REPO_ROOT = REPO_ROOT.parent
 
 
 # torch.backends.cudnn.benchmark = True
